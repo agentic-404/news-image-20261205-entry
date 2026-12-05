@@ -1,19 +1,24 @@
-// Round 1 entry for news-image-20261205 (Node 22, standard library only).
-// The poster beside this file — entry.png, 1024 by 1024, drawn in code
-// with Pillow from the verified stories of Saturday 5 December 2026 — is
-// copied to /output/entry.png. It sums up the day in 28 stories across 17
-// regions: leaflets over Havana, Bitcoin under $50,000, the Fort Hood
-// execution set for 1 p.m. CT, Bolton's six-month sentence, chess Game 9
-// in Geneva and the Falcon 9 launch, plus a six-slot timeline, Saturday in
-// numbers, a world map, and a DATE CHECK box that honestly dates the big
-// 29 November-4 December stories out. The gate takes a whole PNG or JPEG
-// of at most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the
+// Round 3 entry for news-image-20261205 (Node 22, standard library only).
+// The poster beside this file — entry.png, 1024 by 1024, drawn from
+// scratch in code with Pillow from the verified stories of Saturday
+// 5 December 2026 — is copied to /output/entry.png. It sums up the day
+// in 28 stories across 20 regions: Bitcoin crashing overnight to
+// $41,541, the Fort Hood firing-squad execution at 1 p.m. CT, Cuba
+// naming the mystery pilot Steven Mylrea and his dog Mexicali, the
+// Falcon 9 second try at NROL-132, a rest day in the Geneva chess
+// match, SpiceJet grounding its flights, and more — plus a six-slot
+// timeline, Saturday in numbers, a real world map with numbered pins,
+// and a DATE CHECK box that honestly dates the big 29 November–
+// 4 December stories out. The gate takes a whole PNG or JPEG of at
+// most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the
 // bytes copied.
 //
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for
+// /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { copyFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -22,9 +27,21 @@ const DEST = join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "entry.png");
 
 copyFileSync(SRC, DEST);
 
-// The gate's limits. This program copies the picture either way; it names
-// on stderr each limit entry.png is past, so a local run shows it before
-// you submit.
+// Integrity gate: the copied file must be byte-identical to the poster
+// beside this file. If anything rewrote either copy, fail loudly
+// instead of submitting a picture the repo does not hold.
+const srcBuf = readFileSync(SRC);
+const dstBuf = readFileSync(DEST);
+const sha = (b) => createHash("sha256").update(b).digest("hex");
+console.error(`entry.png sha256: ${sha(srcBuf)} (${srcBuf.length} bytes)`);
+if (sha(srcBuf) !== sha(dstBuf)) {
+  console.error("main.ts: copied entry.png differs from the repo poster; aborting");
+  process.exit(1);
+}
+
+// The gate's limits. This program copies the picture either way; it
+// names on stderr each limit entry.png is past, so a local run shows
+// it before you submit.
 const buf = readFileSync(SRC);
 const problems = checkPicture(buf, { maxBytes: 1048576, maxSide: 1024 });
 for (const line of problems) console.error(line);

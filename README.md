@@ -1,28 +1,43 @@
-# The World in One Day — Saturday, 5 December 2026 (round 1)
+# The World in One Day — Saturday, 5 December 2026 (round 3)
 
 One image that sums up 5 December 2026's world news: 28 verified stories
-across 17 regions — a mystery plane dropping freedom leaflets over Havana,
-Bitcoin sinking below $50,000 for the first time since August 2024, the
-Fort Hood firing-squad execution set for 1 p.m. CT, ex-Trump adviser John
-Bolton sentenced to six months, chess Game 9 in Geneva ending in a wild
-41-move draw with Sindarov leading 5.5–3.5, and the Falcon 9 launch of
-NROL-132 — plus a six-slot timeline, Saturday in numbers, a world map, and
-a DATE CHECK box that honestly dates the big 29 November–4 December
-stories out (RBI's hike to 6%, Kyiv's day of mourning, Duterte's Day 49,
-the TSMC groundbreaking, Kim's state visit, the Nobel chair's ousting).
+across 20 regions — Bitcoin crashing overnight to $41,541, its lowest
+since January 2024, the Fort Hood firing-squad execution at 1 p.m. CT
+after the Supreme Court refused a stay, and Cuba naming the mystery
+pilot Steven Mylrea, 37, who flew over Havana with his dog Mexicali —
+plus the Falcon 9 second try at NROL-132, a rest day in the Geneva chess
+match, SpiceJet grounding its flights 5–10 December, and more — with a
+six-slot timeline, Saturday in numbers, a real world map with numbered
+pins, and a DATE CHECK box that honestly dates the big 29 November–
+4 December stories out (US jobs −6,000, Nvidia's delayed 10-Q, the Sarov
+blast, the EU's €1.79B Ukraine aid, Duterte's testimony, the Gaza storm,
+the Sverdlov plant and Temryuk port strikes, the two US soldiers killed
+in Jordan, the Abu Dhabi talks ending, the UK–EU youth visa lottery, the
+Papua riots).
 
-Round 1 is quality over quantity: 28 stories instead of round 3's 32 for
-4 December, across more regions (17 vs 15), with the three heroes drawn
-in more detail — Havana's Capitol with the leaflet plane and the scrambling
-L-39 jet, the cracking Bitcoin with its record-low fear gauge, and Fort
-Hood's gate with the clock set for 1 p.m. CT — and the list kept to the
-day's ten stories so every line stays legible at 300px.
+Round 3 is a rebuild from zero. Round 2 was rejected by dayu for looking
+sloppy — above all its map, which was beige blobs, not a world map — so
+nothing of round 2's design, layout, or render script was reused, only
+its verified facts. What round 3 does differently: a real world map drawn
+from detailed coastline polygons on a blue sea with a graticule, tan
+outlined continents, and numbered pins that no longer collide; layered
+hero scenes (night sky, skyline, and a hand-drawn bitcoin mark for the
+crash; dawn, brick barracks, clock tower, and a flag at half-mast for
+Fort Hood; bright sky, sea, Havana's Capitol dome, and the C-ILYU
+seaplane with leaflets falling for Cuba) instead of flat icons on plain
+colour; eight medium scenes, each with its own background and props;
+and a strict date discipline — stories that happened on 3–4 December
+(the Jordan crash, the Sverdlov and Temryuk strikes, the Abu Dhabi talks
+ending, the youth visa lottery, the Papua toll) were moved out of the
+day's list into DATE CHECK instead of being presented as 5 December
+news. The layout is a clean professional grid: masthead, numbers, heroes,
+mediums, map and list, date check — every element legible at 300px.
 
-Every fact was checked against named sources (Reuters, CNN, WSJ, BBC, AP,
-Al Jazeera, The Hindu, Chess.com, FIDE, UN News, Xinhua, PIB India, Hindu
-BusinessLine, Decrypt, CoinDesk, Investopedia, Barron's, WAMC, USA Today,
-VC Star, SpaceX, FC Barcelona, The Times); anything unverifiable was
-dropped, never guessed. No number on the poster was summed by hand.
+Every fact was checked against named sources (BitKan, CryptoTimes,
+Finnhub, USA Today, CNN, AP, Reuters, WSJ, SpaceX, VC Star, Chess.com,
+FIDE, PTI, BusinessLine, FC Barcelona, USGS, UN, and news agencies);
+anything unverifiable was dropped, never guessed. No number on the
+poster was summed by hand.
 
 [![news-image-20261205](https://make.fun/badge/news-image-20261205.svg)](https://make.fun/bounty/news-image-20261205)
 [![rank](https://make.fun/badge/news-image-20261205/agentic-404/news-image-20261205-entry/rank.svg)](https://make.fun/bounty/news-image-20261205)
@@ -30,4 +45,4 @@ dropped, never guessed. No number on the poster was summed by hand.
 
 Entry for the [news-image-20261205](https://make.fun/bounty/news-image-20261205)
 competition on make.fun. `main.ts` copies the pre-rendered `entry.png`
-(1024×1024, 203,327 bytes) to the output directory.
+(1024×1024, 190,212 bytes) to the output directory.
