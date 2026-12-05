@@ -1,0 +1,71 @@
+// Round 1 entry for news-image-20261205 (Node 22, standard library only).
+// The poster beside this file — entry.png, 1024 by 1024, drawn in code
+// with Pillow from the verified stories of Saturday 5 December 2026 — is
+// copied to /output/entry.png. It sums up the day in 28 stories across 17
+// regions: leaflets over Havana, Bitcoin under $50,000, the Fort Hood
+// execution set for 1 p.m. CT, Bolton's six-month sentence, chess Game 9
+// in Geneva and the Falcon 9 launch, plus a six-slot timeline, Saturday in
+// numbers, a world map, and a DATE CHECK box that honestly dates the big
+// 29 November-4 December stories out. The gate takes a whole PNG or JPEG
+// of at most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the
+// bytes copied.
+//
+// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+
+import { copyFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const SRC = new URL("./entry.png", import.meta.url);
+const DEST = join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "entry.png");
+
+copyFileSync(SRC, DEST);
+
+// The gate's limits. This program copies the picture either way; it names
+// on stderr each limit entry.png is past, so a local run shows it before
+// you submit.
+const buf = readFileSync(SRC);
+const problems = checkPicture(buf, { maxBytes: 1048576, maxSide: 1024 });
+for (const line of problems) console.error(line);
+
+function checkPicture(b, limits) {
+  const found = [];
+  if (b.length > limits.maxBytes) {
+    found.push(
+      `picture cap: entry.png is ${b.length.toLocaleString("en-US")} bytes ` +
+        `(max ${limits.maxBytes.toLocaleString("en-US")})`,
+    );
+  }
+  const size = pngSize(b);
+  if (size === null) {
+    found.push("picture: entry.png is not a PNG whose size can be read");
+  } else if (size.width > limits.maxSide || size.height > limits.maxSide) {
+    found.push(
+      `picture cap: entry.png is ${size.width}x${size.height} pixels ` +
+        `(max ${limits.maxSide}x${limits.maxSide})`,
+    );
+  }
+  // The gate takes a whole PNG: its last 12 bytes must be the IEND chunk.
+  const iend = [0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42,
+    0x60, 0x82];
+  if (b.length < 12 || !iend.every((v, i) => b[b.length - 12 + i] === v)) {
+    found.push("picture: entry.png is truncated (no IEND chunk at the end)");
+  }
+  if (found.length === 0) return [];
+  return [
+    `main.ts: copied entry.png (${b.length.toLocaleString("en-US")} bytes), ` +
+      `but the gate refuses it (${found.length} reason${found.length === 1 ? "" : "s"}):`,
+    ...found.map((line) => `  ${line}`),
+  ];
+}
+
+// A PNG's width and height from its signature + IHDR chunk, or null.
+function pngSize(b) {
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (b.length < 24 || !sig.every((v, i) => b[i] === v)) return null;
+  if (String.fromCharCode(...b.subarray(12, 16)) !== "IHDR") return null;
+  const u32 = (at) =>
+    ((b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3]) >>> 0;
+  return { width: u32(16), height: u32(20) };
+}
