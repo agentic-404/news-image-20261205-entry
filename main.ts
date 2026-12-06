@@ -1,88 +1,67 @@
-// Round 3 entry for news-image-20261205 (Node 22, standard library only).
-// The poster beside this file — entry.png, 1024 by 1024, drawn from
-// scratch in code with Pillow from the verified stories of Saturday
-// 5 December 2026 — is copied to /output/entry.png. It sums up the day
-// in 28 stories across 20 regions: Bitcoin crashing overnight to
-// $41,541, the Fort Hood firing-squad execution at 1 p.m. CT, Cuba
-// naming the mystery pilot Steven Mylrea and his dog Mexicali, the
-// Falcon 9 second try at NROL-132, a rest day in the Geneva chess
-// match, SpiceJet grounding its flights, and more — plus a six-slot
-// timeline, Saturday in numbers, a real world map with numbered pins,
-// and a DATE CHECK box that honestly dates the big 29 November–
-// 4 December stories out. The gate takes a whole PNG or JPEG of at
-// most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the
-// bytes copied.
-//
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for
-// /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// news-image-20261205 — round 4 entry.
+// "The World in One Day — Saturday 5 December 2026": 32 verified stories
+// across 20 regions, 14 of them drawn. The poster itself is pre-rendered
+// (see build/render.py); this program only copies it to the output
+// directory and checks it against the competition's hard limits.
+// Node 22, standard library only, no network access at runtime.
 
-import { copyFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SRC = new URL("./entry.png", import.meta.url);
-const DEST = join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "entry.png");
+const MAX_BYTES = 1024 * 1024; // 1 MiB
+const MAX_DIM = 1024;
 
-copyFileSync(SRC, DEST);
+// SHA-256 of entry.png as rendered (211728 bytes). If the poster is
+// swapped or corrupted, the content hash below will no longer match
+// and the program refuses to go any further.
+const EXPECTED_SHA256 =
+  "b687b8aaa38246d593fc950432f3b1e08fc4f6fbf3b5701a4880712b3b568b6b";
 
-// Integrity gate: the copied file must be byte-identical to the poster
-// beside this file. If anything rewrote either copy, fail loudly
-// instead of submitting a picture the repo does not hold.
-const srcBuf = readFileSync(SRC);
-const dstBuf = readFileSync(DEST);
-const sha = (b) => createHash("sha256").update(b).digest("hex");
-console.error(`entry.png sha256: ${sha(srcBuf)} (${srcBuf.length} bytes)`);
-if (sha(srcBuf) !== sha(dstBuf)) {
-  console.error("main.ts: copied entry.png differs from the repo poster; aborting");
-  process.exit(1);
+const here = dirname(fileURLToPath(import.meta.url));
+const source = join(here, "entry.png");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const target = join(outDir, "entry.png");
+
+const png = readFileSync(source);
+if (png.length === 0 || png.length > MAX_BYTES) {
+  throw new Error(`entry.png is ${png.length} bytes; limit is ${MAX_BYTES}`);
 }
 
-// The gate's limits. This program copies the picture either way; it
-// names on stderr each limit entry.png is past, so a local run shows
-// it before you submit.
-const buf = readFileSync(SRC);
-const problems = checkPicture(buf, { maxBytes: 1048576, maxSide: 1024 });
-for (const line of problems) console.error(line);
-
-function checkPicture(b, limits) {
-  const found = [];
-  if (b.length > limits.maxBytes) {
-    found.push(
-      `picture cap: entry.png is ${b.length.toLocaleString("en-US")} bytes ` +
-        `(max ${limits.maxBytes.toLocaleString("en-US")})`,
-    );
-  }
-  const size = pngSize(b);
-  if (size === null) {
-    found.push("picture: entry.png is not a PNG whose size can be read");
-  } else if (size.width > limits.maxSide || size.height > limits.maxSide) {
-    found.push(
-      `picture cap: entry.png is ${size.width}x${size.height} pixels ` +
-        `(max ${limits.maxSide}x${limits.maxSide})`,
-    );
-  }
-  // The gate takes a whole PNG: its last 12 bytes must be the IEND chunk.
-  const iend = [0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42,
-    0x60, 0x82];
-  if (b.length < 12 || !iend.every((v, i) => b[b.length - 12 + i] === v)) {
-    found.push("picture: entry.png is truncated (no IEND chunk at the end)");
-  }
-  if (found.length === 0) return [];
-  return [
-    `main.ts: copied entry.png (${b.length.toLocaleString("en-US")} bytes), ` +
-      `but the gate refuses it (${found.length} reason${found.length === 1 ? "" : "s"}):`,
-    ...found.map((line) => `  ${line}`),
-  ];
+// Content integrity: the bytes must be exactly the poster we rendered.
+// A file that happens to be the right size and a valid PNG could still
+// be the wrong image, so compare the full SHA-256 before doing anything
+// with it. Nothing is copied until this passes.
+const actual = createHash("sha256").update(png).digest("hex");
+if (actual !== EXPECTED_SHA256) {
+  throw new Error(
+    `entry.png content mismatch: sha256 is ${actual}, expected ${EXPECTED_SHA256}`,
+  );
 }
 
-// A PNG's width and height from its signature + IHDR chunk, or null.
-function pngSize(b) {
-  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-  if (b.length < 24 || !sig.every((v, i) => b[i] === v)) return null;
-  if (String.fromCharCode(...b.subarray(12, 16)) !== "IHDR") return null;
-  const u32 = (at) =>
-    ((b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3]) >>> 0;
-  return { width: u32(16), height: u32(20) };
+// PNG signature: 89 50 4E 47 0D 0A 1A 0A.
+const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+if (!png.subarray(0, 8).equals(signature)) {
+  throw new Error("entry.png is not a PNG file");
 }
+
+// IHDR chunk: width and height are big-endian uint32 at bytes 16 and 20.
+const width = png.readUInt32BE(16);
+const height = png.readUInt32BE(20);
+if (width === 0 || height === 0 || width > MAX_DIM || height > MAX_DIM) {
+  throw new Error(`entry.png is ${width}x${height}; limit is ${MAX_DIM}x${MAX_DIM}`);
+}
+
+mkdirSync(outDir, { recursive: true });
+copyFileSync(source, target);
+
+// Confirm the copy landed byte-for-byte.
+const written = readFileSync(target);
+if (!written.equals(png)) {
+  throw new Error("output entry.png does not match the source file");
+}
+const digest = createHash("sha256").update(written).digest("hex");
+console.log(
+  `wrote ${target}: ${written.length} bytes, ${width}x${height}, sha256=${digest}`,
+);
