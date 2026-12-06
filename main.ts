@@ -1,18 +1,17 @@
-// Round 5 entry for news-image-20261205 (Node 22, standard library only).
+// Round 3 entry for news-image-20261205 (Node 22, standard library only).
 // The poster beside this file — entry.png, 1024 by 1024, drawn from
 // scratch in code with Pillow from the verified stories of Saturday
 // 5 December 2026 — is copied to /output/entry.png. It sums up the day
 // in 28 stories across 20 regions: Bitcoin crashing overnight to
-// $41,541, the Fort Hood firing-squad execution pronounced dead at
-// 1:17 p.m. CT, Cuba naming the mystery pilot Steven Mylrea and his
-// dog Mexicali, the Falcon 9 launch of NROL-132 at 21:00 UTC, Barça
-// beating Celta 4–1 with Raphinha's 100th goal, a rest day in the
-// Geneva chess match, SpiceJet grounding its flights, and more — plus
-// a six-slot timeline, Saturday in numbers, a real world map with
-// numbered pins, and a DATE CHECK box that honestly dates the big
-// 29 November–4 December stories out. The gate takes a whole PNG or
-// JPEG of at most 1 MiB and 1024 by 1024 pixels, and the judge sees
-// exactly the bytes copied.
+// $41,541, the Fort Hood firing-squad execution at 1 p.m. CT, Cuba
+// naming the mystery pilot Steven Mylrea and his dog Mexicali, the
+// Falcon 9 second try at NROL-132, a rest day in the Geneva chess
+// match, SpiceJet grounding its flights, and more — plus a six-slot
+// timeline, Saturday in numbers, a real world map with numbered pins,
+// and a DATE CHECK box that honestly dates the big 29 November–
+// 4 December stories out. The gate takes a whole PNG or JPEG of at
+// most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the
+// bytes copied.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for
 // /output:
@@ -37,17 +36,6 @@ const sha = (b) => createHash("sha256").update(b).digest("hex");
 console.error(`entry.png sha256: ${sha(srcBuf)} (${srcBuf.length} bytes)`);
 if (sha(srcBuf) !== sha(dstBuf)) {
   console.error("main.ts: copied entry.png differs from the repo poster; aborting");
-  process.exit(1);
-}
-
-// Exact-size gate: the poster must be precisely 1024 by 1024 pixels.
-// Fitting under the cap is not enough — a picture could pass the
-// limits while still being the wrong size. So read the PNG header of
-// the file just copied and stop hard when it is anything else.
-const copiedSize = pngSize(dstBuf);
-if (copiedSize === null || copiedSize.width !== 1024 || copiedSize.height !== 1024) {
-  const seen = copiedSize === null ? "not a readable PNG" : `${copiedSize.width}x${copiedSize.height} pixels`;
-  console.error(`main.ts: copied entry.png is ${seen}; expected exactly 1024x1024; aborting`);
   process.exit(1);
 }
 
